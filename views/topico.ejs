@@ -63,7 +63,7 @@
   <%- include('partials/paginacao', { url: '/topico/' + topico.topicoId + '?' }) %>
 </div>
 
-<% if (podeResponder && verificado) { %>
+<% if (podeResponder) { %>
   <div class="block form-block" id="responder">
     <div class="block-head">Responder</div>
     <div class="block-body">
@@ -77,8 +77,6 @@
       </form>
     </div>
   </div>
-<% } else if (podeResponder) { %>
-  <div class="block"><div class="vazio">📧 Confirme seu e-mail para responder. O aviso com o botão de reenviar está no topo da página.</div></div>
 <% } else if (!usuario) { %>
   <div class="block"><div class="vazio"><a href="/login">Entre</a> ou <a href="/cadastro">cadastre-se</a> para responder.</div></div>
 <% } else { %>

@@ -74,13 +74,7 @@
       <div class="block-head">E-mail</div>
       <div class="block-body">
         <p><b><%= eu.email %></b></p>
-        <% if (eu.emailVerificadoEm) { %>
-          <p class="ok">✔ Confirmado em <%= h.formatarData(eu.emailVerificadoEm) %></p>
-        <% } else { %>
-          <p class="erro-txt">✖ Ainda não confirmado</p>
-          <form method="post" action="/verificar-email/reenviar"><button class="btn btn-small" type="submit">Reenviar e-mail de confirmação</button></form>
-          <% if (!emailConfigurado) { %><p class="hint">Modo de teste: o link aparece no topo da página e no terminal do servidor.</p><% } %>
-        <% } %>
+        <p class="hint">O e-mail é usado para recuperar a senha ("Esqueci minha senha").</p>
       </div>
     </div>
 

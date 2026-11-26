@@ -11,7 +11,6 @@ export function dadosSessao(u) {
     usuarioId: u.usuarioId,
     nome: u.nome,
     cargo: u.cargo,
-    verificado: !!u.emailVerificadoEm,
     presenca: u.presenca,
     avatar: u.avatar,
     cor: u.cor,
@@ -61,17 +60,6 @@ export function exigirLogin(req, res, next) {
   if (req.method === 'GET') req.session.voltarPara = req.originalUrl;
   if (req.accepts(['html', 'json']) === 'json') return res.status(401).json({ erro: 'Faça login.' });
   res.redirect('/login');
-}
-
-// Bloqueia ações (postar, conversar) para quem ainda não confirmou o e-mail
-export function exigirVerificado(req, res, next) {
-  const u = req.session.usuario;
-  if (!u) return exigirLogin(req, res, next);
-  if (u.verificado || u.cargo === 'admin') return next();
-  const msg = 'Confirme seu e-mail para participar. Veja o aviso no topo da página.';
-  if (req.accepts(['html', 'json']) === 'json') return res.status(403).json({ erro: msg });
-  req.session.avisos = [...(req.session.avisos || []), { tipo: 'erro', texto: msg }];
-  res.redirect(voltar(req));
 }
 
 // Caminho da página anterior (só do próprio site, para evitar redirecionar para fora)

@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { db } from '@/db/index';
 import { usuariosTable } from '@/db/schema';
-import { avisar, dadosSessao, exigirLogin, rota } from '@/lib/auth';
+import { avisar, dadosSessao, rota } from '@/lib/auth';
 import { emailConfigurado, enviarEmail, urlBase } from '@/lib/email';
 import { criarLimitador, criarToken, tokenValido, usarToken } from '@/lib/seguranca';
 import { ONLINE_MS } from '@/lib/helpers';
@@ -14,7 +14,7 @@ const UMA_HORA = 60 * 60 * 1000;
 
 // Proteções contra abuso
 const limiteLogin = criarLimitador(10, 15 * 60 * 1000);   // 10 tentativas a cada 15 min por IP
-const limiteEmail = criarLimitador(3, 15 * 60 * 1000);    // 3 e-mails a cada 15 min por IP
+const limiteEmail = criarLimitador(3, 15 * 60 * 1000);    // 3 pedidos de nova senha a cada 15 min por IP
 
 // Renderiza a página com os dois formulários (entrar e cadastrar)
 function telaAuth(res, dados = {}) {
@@ -46,28 +46,6 @@ async function buscarPorEmail(email: string) {
     .where(and(isNull(usuariosTable.deletadoEm), sql`lower(${usuariosTable.email}) = lower(${email})`))
     .limit(1);
   return u || null;
-}
-
-// Gera o link de verificação e manda por e-mail.
-// Sem SMTP configurado, mostra o link na tela (modo de teste).
-async function enviarVerificacao(req, res, usuario) {
-  const token = await criarToken(usuario.usuarioId, 'verificacao', 24 * UMA_HORA);
-  const link = `${urlBase(req)}/verificar-email?token=${token}`;
-  const enviado = await enviarEmail({
-    para: usuario.email,
-    assunto: `Confirme seu e-mail - ${res.locals.appNome}`,
-    appNome: res.locals.appNome,
-    titulo: `Bem-vindo(a), ${usuario.nome}!`,
-    paragrafo: 'Falta só um passo para você poder postar, conversar no chat e mandar mensagens privadas. Clique no botão abaixo para confirmar seu e-mail. O link vale por 24 horas.',
-    botao: { texto: 'Confirmar meu e-mail', url: link },
-  });
-  if (enviado) {
-    avisar(req, 'info', `Enviamos um link de confirmação para ${usuario.email}. Confira também a caixa de spam.`);
-  } else {
-    avisar(req, 'info', '[Modo de teste: e-mail não configurado] O link também aparece no terminal do servidor.', {
-      url: link, texto: 'Clique aqui para confirmar seu e-mail',
-    });
-  }
 }
 
 router.get('/login', (req, res) => telaAuth(res));
@@ -146,12 +124,7 @@ router.post('/cadastro', rota(async function(req, res) {
     .values({ nome, email, senha: hash, ultimoAcessoEm: new Date() })
     .returning();
 
-  try {
-    await enviarVerificacao(req, res, novo);
-  } catch (e) {
-    console.error('Falha ao enviar e-mail de verificação:', e);
-    avisar(req, 'erro', 'Conta criada, mas não conseguimos enviar o e-mail de confirmação. Tente reenviar pelo aviso no topo.');
-  }
+  avisar(req, 'ok', `Bem-vindo(a), ${novo.nome}! Personalize seu perfil aqui.`);
   logar(req, res, novo, '/conta');
 }));
 
@@ -165,41 +138,6 @@ router.post('/logout', rota(async function(req, res) {
       .where(eq(usuariosTable.usuarioId, u.usuarioId));
   }
   req.session.destroy(() => res.redirect('/'));
-}));
-
-/* GET /verificar-email?token=... : link que chega por e-mail. */
-router.get('/verificar-email', rota(async function(req, res) {
-  const usuarioId = await usarToken(String(req.query.token || ''), 'verificacao');
-  if (!usuarioId) {
-    avisar(req, 'erro', 'Link de confirmação inválido ou vencido. Peça um novo pelo aviso no topo da página.');
-    return res.redirect('/');
-  }
-  await db.update(usuariosTable)
-    .set({ emailVerificadoEm: new Date() })
-    .where(eq(usuariosTable.usuarioId, usuarioId));
-
-  if (req.session.usuario?.usuarioId === usuarioId) {
-    req.session.usuario.verificado = true;
-  }
-  avisar(req, 'ok', 'E-mail confirmado! Agora você pode postar, usar o chat e mandar mensagens privadas.');
-  res.redirect('/');
-}));
-
-/* POST reenviar o e-mail de confirmação. */
-router.post('/verificar-email/reenviar', exigirLogin, rota(async function(req, res) {
-  if (!limiteEmail(req.ip)) {
-    avisar(req, 'erro', 'Você pediu muitos e-mails. Espere alguns minutos.');
-    return res.redirect('/conta');
-  }
-  const [u] = await db.select().from(usuariosTable)
-    .where(eq(usuariosTable.usuarioId, req.session.usuario.usuarioId));
-  if (u.emailVerificadoEm) {
-    req.session.usuario.verificado = true;
-    avisar(req, 'ok', 'Seu e-mail já está confirmado.');
-  } else {
-    await enviarVerificacao(req, res, u);
-  }
-  res.redirect('/conta');
 }));
 
 /* GET/POST esqueci minha senha. */
@@ -258,12 +196,8 @@ router.post('/redefinir-senha', rota(async function(req, res) {
     return res.status(400).render('redefinir-senha', { titulo: 'Nova senha', token, valido: false, erro: null });
   }
 
-  // Quem recebeu o link no e-mail também comprovou que o e-mail é dele
   await db.update(usuariosTable)
-    .set({
-      senha: await bcrypt.hash(senha, 10),
-      emailVerificadoEm: sql`coalesce(${usuariosTable.emailVerificadoEm}, now())`,
-    })
+    .set({ senha: await bcrypt.hash(senha, 10) })
     .where(eq(usuariosTable.usuarioId, usuarioId));
 
   avisar(req, 'ok', 'Senha alterada! Entre com a nova senha.');

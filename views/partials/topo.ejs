@@ -64,12 +64,6 @@
 </div></nav>
 
 <main class="wrap" id="principal">
-<% if (usuario && !usuario.verificado && usuario.cargo !== 'admin') { %>
-  <div class="aviso aviso-alerta">
-    <span>⚠️ <b>Confirme seu e-mail</b> para poder postar, usar o chat e mandar mensagens privadas.</span>
-    <form method="post" action="/verificar-email/reenviar"><button class="btn btn-small" type="submit">Reenviar e-mail</button></form>
-  </div>
-<% } %>
 <% avisos.forEach(function (a) { %>
   <div class="aviso aviso-<%= a.tipo %>" role="status"><%= a.texto %><% if (a.link) { %> <a href="<%= a.link.url %>"><b><%= a.link.texto %></b></a><% } %></div>
 <% }) %>

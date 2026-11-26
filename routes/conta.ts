@@ -4,7 +4,6 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db/index';
 import { usuariosTable } from '@/db/schema';
 import { avisar, dadosSessao, exigirLogin, rota, voltar } from '@/lib/auth';
-import { emailConfigurado } from '@/lib/email';
 import { AVATARES, CORES, HUMORES, PRESENCAS } from '@/lib/helpers';
 
 let express = require('express');
@@ -32,7 +31,6 @@ router.get('/', rota(async function(req, res) {
     menu: 'conta',
     eu: u,
     AVATARES, HUMORES, CORES,
-    emailConfigurado,
     erroSenha: null,
   });
 }));
@@ -89,7 +87,7 @@ router.post('/senha', rota(async function(req, res) {
 
   if (erro) {
     return res.status(400).render('conta', {
-      titulo: 'Minha conta', menu: 'conta', eu: u, AVATARES, HUMORES, CORES, emailConfigurado, erroSenha: erro,
+      titulo: 'Minha conta', menu: 'conta', eu: u, AVATARES, HUMORES, CORES, erroSenha: erro,
     });
   }
 

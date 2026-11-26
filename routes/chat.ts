@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { db } from '@/db/index';
 import { mensagensSalaTable, salasTable, usuariosTable } from '@/db/schema';
 import { colunasAutor } from '@/lib/consultas';
-import { ehModerador, exigirLogin, exigirVerificado, rota, avisar } from '@/lib/auth';
+import { ehModerador, exigirLogin, rota, avisar } from '@/lib/auth';
 import { criarLimitador } from '@/lib/seguranca';
 import { avatar, formatarData, formatarHora, renderizarConteudo } from '@/lib/helpers';
 
@@ -118,7 +118,7 @@ router.get('/', rota(async function(req, res) {
 }));
 
 /* POST /chat : criar sala. */
-router.post('/', exigirVerificado, rota(async function(req, res) {
+router.post('/', rota(async function(req, res) {
   const eu = req.session.usuario;
   const nome = String(req.body.nome || '').trim();
   const descricao = String(req.body.descricao || '').trim();
@@ -164,7 +164,7 @@ router.get('/:id', rota(async function(req, res, next) {
 }));
 
 /* POST /chat/:id : enviar mensagem na sala. */
-router.post('/:id', exigirVerificado, rota(async function(req, res) {
+router.post('/:id', rota(async function(req, res) {
   const eu = req.session.usuario;
   const querJson = req.accepts(['html', 'json']) === 'json';
   const sala = await buscarSala(Number(req.params.id));

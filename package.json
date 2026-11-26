@@ -7,8 +7,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx ./db/seed.ts",
-    "db:reset": "tsx ./db/resetar.ts",
-    "db:verificar-todos": "tsx ./db/verificar-todos.ts"
+    "db:reset": "tsx ./db/resetar.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

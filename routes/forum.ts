@@ -2,7 +2,7 @@ import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/db/index';
 import { categoriasTable, forunsTable, postagensTable, topicosTable, usuariosTable } from '@/db/schema';
 import { colunasAutor, contarTopicos, listarForunsSimples, listarTopicos } from '@/lib/consultas';
-import { ehModerador, exigirLogin, exigirVerificado, rota } from '@/lib/auth';
+import { ehModerador, exigirLogin, rota } from '@/lib/auth';
 import { paginar } from '@/lib/helpers';
 
 let express = require('express');
@@ -77,7 +77,7 @@ router.get('/forum/:id', rota(async function(req, res, next) {
 }));
 
 /* GET formulário de novo tópico. */
-router.get('/forum/:id/novo', exigirVerificado, rota(async function(req, res, next) {
+router.get('/forum/:id/novo', exigirLogin, rota(async function(req, res, next) {
   const forum = await buscarForum(Number(req.params.id));
   if (!forum) return next(createError(404, 'Fórum não encontrado'));
 
@@ -92,7 +92,7 @@ router.get('/forum/:id/novo', exigirVerificado, rota(async function(req, res, ne
 }));
 
 /* POST cria o tópico e a primeira mensagem. */
-router.post('/forum/:id/novo', exigirVerificado, rota(async function(req, res, next) {
+router.post('/forum/:id/novo', exigirLogin, rota(async function(req, res, next) {
   const titulo = String(req.body.titulo || '').trim();
   const conteudo = String(req.body.conteudo || '').trim();
   const forum = await buscarForum(Number(req.body.forumId || req.params.id));
@@ -182,12 +182,11 @@ router.get('/topico/:id', rota(async function(req, res, next) {
     postagens,
     pag,
     podeResponder: !!req.session.usuario && (!topico.fechado || ehModerador(req.session.usuario)),
-    verificado: !!req.session.usuario && (req.session.usuario.verificado || req.session.usuario.cargo === 'admin'),
   });
 }));
 
 /* POST responde um tópico. */
-router.post('/topico/:id/responder', exigirVerificado, rota(async function(req, res, next) {
+router.post('/topico/:id/responder', exigirLogin, rota(async function(req, res, next) {
   const topico = await buscarTopico(Number(req.params.id));
   if (!topico) return next(createError(404, 'Tópico não encontrado'));
   if (topico.fechado && !ehModerador(req.session.usuario)) {

@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import { db } from '@/db/index';
 import { mensagensTable, usuariosTable } from '@/db/schema';
 import { colunasAutor } from '@/lib/consultas';
-import { exigirLogin, exigirVerificado, rota } from '@/lib/auth';
+import { exigirLogin, rota } from '@/lib/auth';
 import { criarLimitador } from '@/lib/seguranca';
 import { avatar, estado, formatarData, formatarHora, nomeEstado, renderizarConteudo, resumo } from '@/lib/helpers';
 
@@ -129,7 +129,7 @@ router.get('/:nome', rota(async function(req, res, next) {
 }));
 
 /* POST /mensagens/:nome : enviar mensagem. */
-router.post('/:nome', exigirVerificado, rota(async function(req, res, next) {
+router.post('/:nome', rota(async function(req, res, next) {
   const eu = req.session.usuario;
   const querJson = req.accepts(['html', 'json']) === 'json';
   const outro = await buscarOutro(req.params.nome);
