@@ -6,6 +6,7 @@ import { avisar, dadosSessao, rota } from '@/lib/auth';
 import { emailConfigurado, enviarEmail, urlBase } from '@/lib/email';
 import { criarLimitador, criarToken, tokenValido, usarToken } from '@/lib/seguranca';
 import { ONLINE_MS } from '@/lib/helpers';
+import { exigirTurnstile } from '@/lib/turnstile';
 
 let express = require('express');
 let router = express.Router();
@@ -83,7 +84,13 @@ router.post('/login', rota(async function(req, res) {
 }));
 
 /* POST cadastro de novo usuário. */
-router.post('/cadastro', rota(async function(req, res) {
+// Se o desafio anti-robô falhar, volta para a tela de cadastro com a mensagem
+const turnstileCadastro = exigirTurnstile((req, res, erro) => telaAuth(res, {
+  erroCadastro: erro,
+  cadastro: { nome: String(req.body.nome || ''), email: String(req.body.email || '') },
+}));
+
+router.post('/cadastro', turnstileCadastro, rota(async function(req, res) {
   const nome = String(req.body.nome || '').trim();
   const email = String(req.body.email || '').trim().toLowerCase();
   const senha = String(req.body.senha || '');
@@ -145,7 +152,11 @@ router.get('/esqueci-senha', (req, res) => {
   res.render('esqueci-senha', { titulo: 'Esqueci minha senha', enviado: false, email: '', erro: null });
 });
 
-router.post('/esqueci-senha', rota(async function(req, res) {
+const turnstileSenha = exigirTurnstile((req, res, erro) => res.render('esqueci-senha', {
+  titulo: 'Esqueci minha senha', enviado: false, email: String(req.body.email || ''), erro,
+}));
+
+router.post('/esqueci-senha', turnstileSenha, rota(async function(req, res) {
   const email = String(req.body.email || '').trim().toLowerCase();
   if (!limiteEmail(req.ip)) {
     return res.status(429).render('esqueci-senha', {

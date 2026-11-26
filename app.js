@@ -12,6 +12,7 @@ var helpers = require('./lib/helpers');
 var auth = require('./lib/auth');
 var { StoreBanco } = require('./lib/sessao');
 var { emailConfigurado } = require('./lib/email');
+var { turnstileAtivo, turnstileSiteKey } = require('./lib/turnstile');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
@@ -67,6 +68,7 @@ app.use(function(req, res, next) {
   res.locals.usuario = null;
   res.locals.ehModerador = false;
   res.locals.emailConfigurado = emailConfigurado;
+  res.locals.turnstileSiteKey = turnstileAtivo ? turnstileSiteKey : '';
   var tema = req.cookies.tema;
   res.locals.tema = ['classico', 'terminal', 'vaporwave'].includes(tema) ? tema : 'classico';
   // Avisos de uma página para a outra ("Perfil atualizado!")

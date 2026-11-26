@@ -30,6 +30,7 @@
         <input type="password" name="senha" id="senhaNova" required minlength="6" autocomplete="new-password">
         <label for="confirmacao">Confirmar senha</label>
         <input type="password" name="confirmacao" id="confirmacao" required minlength="6" autocomplete="new-password">
+        <%- include('partials/captcha') %>
         <div class="form-foot"><span></span><button class="btn btn-accent" type="submit">Cadastrar</button></div>
       </form>
     </div>

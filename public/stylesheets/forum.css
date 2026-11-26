@@ -343,3 +343,6 @@ footer p { margin: 8px 0 0; opacity: .85; }
   .pisca { animation: none; }
   .msg.nova { animation: none; }
 }
+
+/* Desafio anti-robô (Cloudflare Turnstile) */
+.captcha { margin-top: 12px; min-height: 65px; }

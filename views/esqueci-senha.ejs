@@ -17,6 +17,7 @@
       <form method="post" action="/esqueci-senha">
         <label for="email">E-mail</label>
         <input type="email" name="email" id="email" value="<%= email %>" required autocomplete="email">
+        <%- include('partials/captcha') %>
         <div class="form-foot"><a href="/login">Voltar</a><button class="btn btn-primary" type="submit">Enviar link</button></div>
       </form>
     <% } %>
