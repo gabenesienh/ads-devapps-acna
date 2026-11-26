@@ -1,0 +1,105 @@
+<%- include('partials/topo') %>
+
+<div class="crumbs"><a href="/">Início</a> › Minha conta</div>
+<div class="toolbar">
+  <h1>Minha conta</h1>
+  <a class="btn btn-small" href="/users/<%= encodeURIComponent(eu.nome) %>">Ver meu perfil público</a>
+</div>
+
+<div class="conta-grade">
+  <div>
+    <div class="block form-block">
+      <div class="block-head">Perfil e status</div>
+      <div class="block-body">
+        <form method="post" action="/conta/perfil">
+          <div class="previa-perfil">
+            <%- h.avatar(eu, 'av-xl') %>
+            <div>
+              <b><%= eu.nome %></b>
+              <div class="hint"><%= eu.humor || '' %> <%= eu.recado || 'Sem recado' %></div>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Avatar</legend>
+            <div class="opcoes">
+              <label class="opcao"><input type="radio" name="avatar" value="" <%= !eu.avatar ? 'checked' : '' %>><span class="opcao-face"><%= h.inicial(eu.nome) %></span></label>
+              <% AVATARES.forEach(function (a) { %>
+                <label class="opcao"><input type="radio" name="avatar" value="<%= a %>" <%= eu.avatar === a ? 'checked' : '' %>><span class="opcao-face"><%= a %></span></label>
+              <% }) %>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Cor do avatar</legend>
+            <div class="opcoes">
+              <label class="opcao"><input type="radio" name="cor" value="" <%= !eu.cor ? 'checked' : '' %>><span class="opcao-face" title="Automática">A</span></label>
+              <% CORES.forEach(function (c) { %>
+                <label class="opcao"><input type="radio" name="cor" value="<%= c %>" <%= eu.cor === c ? 'checked' : '' %>><span class="opcao-face" style="background:<%= c %>"></span></label>
+              <% }) %>
+            </div>
+          </fieldset>
+
+          <label for="presenca">Status de presença</label>
+          <select name="presenca" id="presenca">
+            <option value="disponivel" <%= eu.presenca === 'disponivel' ? 'selected' : '' %>>🟢 Online</option>
+            <option value="ausente" <%= eu.presenca === 'ausente' ? 'selected' : '' %>>🟡 Ausente</option>
+            <option value="ocupado" <%= eu.presenca === 'ocupado' ? 'selected' : '' %>>🔴 Ocupado (não perturbe)</option>
+            <option value="invisivel" <%= eu.presenca === 'invisivel' ? 'selected' : '' %>>⚪ Invisível (aparece offline)</option>
+          </select>
+
+          <label for="recado">Recado (frase de status, estilo MSN)</label>
+          <div class="linha-recado">
+            <select name="humor" aria-label="Humor">
+              <option value="">— humor —</option>
+              <% HUMORES.forEach(function (m) { %><option value="<%= m %>" <%= eu.humor === m ? 'selected' : '' %>><%= m %></option><% }) %>
+            </select>
+            <input name="recado" id="recado" value="<%= eu.recado || '' %>" maxlength="120" placeholder="Ex.: ouvindo Charlie Brown Jr. 🎧">
+          </div>
+
+          <label for="bio">Sobre mim</label>
+          <textarea name="bio" id="bio" maxlength="500" rows="4" placeholder="Conte um pouco sobre você"><%= eu.bio || '' %></textarea>
+
+          <label for="assinatura">Assinatura (aparece embaixo das suas mensagens · aceita BBCode)</label>
+          <textarea name="assinatura" id="assinatura" maxlength="300" rows="2" placeholder="Ex.: [i]Keep coding![/i]"><%= eu.assinatura || '' %></textarea>
+
+          <div class="form-foot"><span></span><button class="btn btn-primary" type="submit">Salvar perfil</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="block form-block">
+      <div class="block-head">E-mail</div>
+      <div class="block-body">
+        <p><b><%= eu.email %></b></p>
+        <% if (eu.emailVerificadoEm) { %>
+          <p class="ok">✔ Confirmado em <%= h.formatarData(eu.emailVerificadoEm) %></p>
+        <% } else { %>
+          <p class="erro-txt">✖ Ainda não confirmado</p>
+          <form method="post" action="/verificar-email/reenviar"><button class="btn btn-small" type="submit">Reenviar e-mail de confirmação</button></form>
+          <% if (!emailConfigurado) { %><p class="hint">Modo de teste: o link aparece no topo da página e no terminal do servidor.</p><% } %>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="block form-block" id="senha">
+      <div class="block-head">Trocar senha</div>
+      <div class="block-body">
+        <% if (erroSenha) { %><div class="alerta"><%= erroSenha %></div><% } %>
+        <form method="post" action="/conta/senha">
+          <label for="atual">Senha atual</label>
+          <input type="password" name="atual" id="atual" required autocomplete="current-password">
+          <label for="nova">Nova senha</label>
+          <input type="password" name="nova" id="nova" required minlength="6" autocomplete="new-password">
+          <label for="confirmacaoSenha">Confirmar nova senha</label>
+          <input type="password" name="confirmacao" id="confirmacaoSenha" required minlength="6" autocomplete="new-password">
+          <div class="form-foot"><a href="/esqueci-senha">Esqueci a senha atual</a><button class="btn btn-primary" type="submit">Trocar senha</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/rodape') %>

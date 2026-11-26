@@ -7,10 +7,12 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx ./db/seed.ts",
-    "db:reset": "tsx ./db/resetar.ts"
+    "db:reset": "tsx ./db/resetar.ts",
+    "db:verificar-todos": "tsx ./db/verificar-todos.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
+    "compression": "^1.8.0",
     "cookie-parser": "~1.4.4",
     "debug": "~2.6.9",
     "dotenv": "^18.0.1",
@@ -21,6 +23,7 @@
     "http-errors": "~1.6.3",
     "less-middleware": "~2.2.1",
     "morgan": "~1.9.1",
+    "nodemailer": "^7.0.0",
     "postgres": "^3.4.9"
   },
   "devDependencies": {

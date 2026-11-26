@@ -1,24 +1,45 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="<%= tema %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= locals.titulo ? titulo + ' - ' : '' %><%= appNome %></title>
-  <link rel="stylesheet" href="/stylesheets/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+  <link rel="stylesheet" href="/stylesheets/temas.css?v=<%= versao %>">
+  <link rel="stylesheet" href="/stylesheets/forum.css?v=<%= versao %>">
+  <link rel="stylesheet" href="/stylesheets/style.css?v=<%= versao %>">
+  <script src="/javascripts/forum.js?v=<%= versao %>" defer></script>
 </head>
 <body>
+<a class="pular" href="#principal">Pular para o conteúdo</a>
 
 <header class="top"><div class="wrap">
   <a class="logo" href="/">
     <span class="box"><%= h.inicial(appNome) %></span>
-    <div><%= appNome %><small>Comunidade, dúvidas e projetos</small></div>
+    <div><span class="logo-nome"><%= appNome %></span><small>Comunidade, dúvidas e projetos · desde 2026</small></div>
   </a>
   <div class="userbox">
     <% if (usuario) { %>
-      <span class="ola">
-        <span class="av av-sm" style="background:<%= h.corAvatar(usuario.usuarioId) %>"><%= h.inicial(usuario.nome) %></span>
+      <a class="ola" href="/users/<%= encodeURIComponent(usuario.nome) %>" title="Meu perfil">
+        <%- h.avatar({ usuarioId: usuario.usuarioId, nome: usuario.nome, avatar: usuario.avatar, cor: usuario.cor }, 'av-sm', false) %>
         <%= usuario.nome %>
-      </span>
+      </a>
+      <form method="post" action="/conta/presenca" class="presenca-form" data-auto>
+        <label class="sr" for="presenca-topo">Meu status</label>
+        <select name="presenca" id="presenca-topo" class="presenca-sel presenca-<%= usuario.presenca %>">
+          <option value="disponivel" <%= usuario.presenca === 'disponivel' ? 'selected' : '' %>>🟢 Online</option>
+          <option value="ausente" <%= usuario.presenca === 'ausente' ? 'selected' : '' %>>🟡 Ausente</option>
+          <option value="ocupado" <%= usuario.presenca === 'ocupado' ? 'selected' : '' %>>🔴 Ocupado</option>
+          <option value="invisivel" <%= usuario.presenca === 'invisivel' ? 'selected' : '' %>>⚪ Invisível</option>
+        </select>
+        <noscript><button class="btn btn-light btn-small" type="submit">OK</button></noscript>
+      </form>
+      <a class="btn btn-light btn-msg" href="/mensagens" title="Mensagens privadas">
+        ✉ <span class="sr">Mensagens</span><span class="badge" id="badge-msg" <%- naoLidas ? '' : 'hidden' %>><%= naoLidas %></span>
+      </a>
+      <a class="btn btn-light" href="/conta" title="Minha conta">⚙ <span class="sr">Minha conta</span></a>
       <form method="post" action="/logout"><button class="btn btn-light" type="submit">Sair</button></form>
     <% } else { %>
       <a class="btn btn-light" href="/login">Entrar</a>
@@ -28,10 +49,27 @@
 </div></header>
 
 <nav class="menu"><div class="wrap">
-  <a href="/" class="<%= locals.menu === 'foruns' ? 'on' : '' %>">Fóruns</a>
-  <a href="/recentes" class="<%= locals.menu === 'recentes' ? 'on' : '' %>">Tópicos recentes</a>
-  <a href="/users" class="<%= locals.menu === 'membros' ? 'on' : '' %>">Membros</a>
-  <a href="/pesquisa" class="<%= locals.menu === 'pesquisa' ? 'on' : '' %>">Pesquisar</a>
+  <div class="menu-links">
+    <a href="/" class="<%= locals.menu === 'foruns' ? 'on' : '' %>">Fóruns</a>
+    <a href="/recentes" class="<%= locals.menu === 'recentes' ? 'on' : '' %>">Recentes</a>
+    <a href="/chat" class="<%= locals.menu === 'chat' ? 'on' : '' %>">Chat</a>
+    <a href="/users" class="<%= locals.menu === 'membros' ? 'on' : '' %>">Membros</a>
+    <a href="/pesquisa" class="<%= locals.menu === 'pesquisa' ? 'on' : '' %>">Pesquisar</a>
+  </div>
+  <div class="temas" aria-label="Tema visual">
+    <a href="/tema/classico" class="<%= tema === 'classico' ? 'on' : '' %>" title="Tema clássico">Clássico</a>
+    <a href="/tema/terminal" class="<%= tema === 'terminal' ? 'on' : '' %>" title="Tema terminal (fósforo verde)">Terminal</a>
+    <a href="/tema/vaporwave" class="<%= tema === 'vaporwave' ? 'on' : '' %>" title="Tema vaporwave">Vaporwave</a>
+  </div>
 </div></nav>
 
-<main class="wrap">
+<main class="wrap" id="principal">
+<% if (usuario && !usuario.verificado && usuario.cargo !== 'admin') { %>
+  <div class="aviso aviso-alerta">
+    <span>⚠️ <b>Confirme seu e-mail</b> para poder postar, usar o chat e mandar mensagens privadas.</span>
+    <form method="post" action="/verificar-email/reenviar"><button class="btn btn-small" type="submit">Reenviar e-mail</button></form>
+  </div>
+<% } %>
+<% avisos.forEach(function (a) { %>
+  <div class="aviso aviso-<%= a.tipo %>" role="status"><%= a.texto %><% if (a.link) { %> <a href="<%= a.link.url %>"><b><%= a.link.texto %></b></a><% } %></div>
+<% }) %>

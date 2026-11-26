@@ -1,0 +1,82 @@
+<%- include('partials/topo') %>
+
+<% var e = h.estado(perfil); var pat = h.patente(perfil.mensagens); %>
+<div class="crumbs"><a href="/">Início</a> › <a href="/users">Membros</a> › <%= perfil.nome %></div>
+
+<div class="perfil-grade">
+  <div class="block perfil-cartao">
+    <div class="block-head">Perfil de <%= perfil.nome %></div>
+    <div class="block-body c">
+      <%- h.avatar(perfil, 'av-xxl') %>
+      <h1 class="perfil-nome"><%= perfil.nome %></h1>
+      <div class="role cargo-<%= perfil.cargo %>"><%= h.nomeCargo(perfil.cargo) %></div>
+      <% if (perfil.status === 'banido') { %><div><span class="tag lock">Banido</span></div><% } %>
+      <div class="patente" title="<%= pat.nome %>"><%= '★'.repeat(pat.estrelas) %><%= '☆'.repeat(5 - pat.estrelas) %><span><%= pat.nome %></span></div>
+      <% if (perfil.recado || perfil.humor) { %>
+        <div class="recado-balao"><%= perfil.humor || '' %> <%= perfil.recado || '' %></div>
+      <% } %>
+      <p class="estado estado-<%= e %>">
+        <%= h.nomeEstado(e) %><% if (e === 'offline' && perfil.presenca !== 'invisivel') { %> · visto <%= h.tempoRelativo(perfil.ultimoAcessoEm) %><% } %>
+      </p>
+
+      <% if (usuario && !souEu) { %>
+        <a class="btn btn-primary btn-bloco" href="/mensagens/<%= encodeURIComponent(perfil.nome) %>">✉ Enviar mensagem privada</a>
+      <% } else if (souEu) { %>
+        <a class="btn btn-small btn-bloco" href="/conta">⚙ Editar meu perfil</a>
+      <% } %>
+
+      <% if (ehModerador && !souEu && perfil.cargo !== 'admin') { %>
+        <div class="mod mod-perfil">
+          <form method="post" action="/users/<%= encodeURIComponent(perfil.nome) %>/banir" data-confirmar="Tem certeza?">
+            <button class="btn btn-small btn-perigo" type="submit"><%= perfil.status === 'banido' ? 'Desbanir' : 'Banir' %></button>
+          </form>
+          <% if (usuario.cargo === 'admin') { %>
+            <form method="post" action="/users/<%= encodeURIComponent(perfil.nome) %>/cargo">
+              <button class="btn btn-small" type="submit"><%= perfil.cargo === 'moderador' ? 'Tirar moderador' : 'Tornar moderador' %></button>
+            </form>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div>
+    <div class="block">
+      <div class="block-head">Estatísticas</div>
+      <div class="block-body">
+        <ul class="stats">
+          <li>Membro desde <b><%= h.formatarData(perfil.criadoEm) %></b></li>
+          <li>Mensagens <b><%= h.numero(perfil.mensagens) %></b></li>
+          <li>Tópicos criados <b><%= h.numero(totalTopicos) %></b></li>
+          <li>Patente <b><%= pat.nome %></b></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">Sobre mim</div>
+      <div class="block-body">
+        <% if (perfil.bio) { %><p class="bio"><%= perfil.bio %></p><% } else { %><p class="hint">Este membro ainda não escreveu nada sobre si.</p><% } %>
+        <% if (perfil.assinatura) { %><div class="assinatura"><%- h.renderizarConteudo(perfil.assinatura) %></div><% } %>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">Últimas mensagens</div>
+      <% if (ultimasPostagens.length === 0) { %>
+        <div class="vazio">Nenhuma mensagem ainda.</div>
+      <% } %>
+      <% ultimasPostagens.forEach(function (p) { %>
+        <div class="row row-simples">
+          <div>
+            <a class="title" href="/topico/<%= p.topicoId %>?pagina=9999#p<%= p.postagemId %>"><%= p.titulo %></a>
+            <div class="desc">em <%= p.forumNome %> · <%= h.formatarData(p.criadoEm) %></div>
+            <div class="previa">"<%= h.resumo(p.conteudo, 140) %>"</div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/rodape') %>

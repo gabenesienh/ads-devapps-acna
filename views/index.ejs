@@ -1,5 +1,21 @@
 <%- include('partials/topo') %>
 
+<% if (recentes.length) { %>
+  <div class="letreiro" aria-label="Tópicos recentes">
+    <span class="letreiro-rotulo">★ ÚLTIMAS ★</span>
+    <div class="letreiro-trilho"><div class="letreiro-conteudo">
+      <% for (let volta = 0; volta < 2; volta++) { %>
+        <% recentes.forEach(function (t) { %>
+          <a href="/topico/<%= t.topicoId %>?pagina=9999" <%- volta ? 'aria-hidden="true" tabindex="-1"' : '' %>>
+            <% if (h.ehNovo(t.atualizadoEm)) { %><span class="pisca">NOVO!</span><% } %>
+            <%= t.titulo %> <small>— <%= t.ultimoAutor ? t.ultimoAutor.nome : t.autor.nome %></small>
+          </a>
+        <% }) %>
+      <% } %>
+    </div></div>
+  </div>
+<% } %>
+
 <div class="crumbs">Início</div>
 <div class="layout">
   <div>
@@ -8,8 +24,8 @@
     <% } %>
 
     <% categorias.forEach(function (categoria) { %>
-      <div class="block">
-        <div class="block-head"><%= categoria.nome %> <small><%= categoria.descricao || '' %></small></div>
+      <section class="block">
+        <div class="block-head"><h2><%= categoria.nome %></h2> <small><%= categoria.descricao || '' %></small></div>
         <div class="block-sub"><span>Fórum</span><span class="c">Tópicos</span><span class="c">Mensagens</span><span>Última mensagem</span></div>
 
         <% if (categoria.foruns.length === 0) { %>
@@ -19,7 +35,7 @@
         <% categoria.foruns.forEach(function (forum) { %>
           <div class="row">
             <div class="main">
-              <div class="ico <%= forum.ultima && (Date.now() - new Date(forum.ultima.criadoEm)) < 86400000 ? 'new' : '' %>"><%= forum.icone %></div>
+              <div class="ico <%= forum.ultima && h.ehNovo(forum.ultima.criadoEm) ? 'new' : '' %>"><%= forum.icone %></div>
               <div>
                 <a class="title" href="/forum/<%= forum.forumId %>"><%= forum.nome %></a>
                 <div class="desc"><%= forum.descricao || '' %></div>
@@ -29,10 +45,10 @@
             <div class="num"><b><%= h.numero(forum.totalPostagens) %></b></div>
             <div class="last">
               <% if (forum.ultima) { %>
-                <div class="av" style="background:<%= h.corAvatar(forum.ultima.autorId) %>"><%= h.inicial(forum.ultima.autorNome) %></div>
+                <%- h.avatar(forum.ultima.autor) %>
                 <div>
                   <a class="t" href="/topico/<%= forum.ultima.topicoId %>?pagina=9999"><%= forum.ultima.titulo %></a>
-                  por <%= forum.ultima.autorNome %> · <%= h.formatarData(forum.ultima.criadoEm) %>
+                  por <a href="/users/<%= encodeURIComponent(forum.ultima.autor.nome) %>"><%= forum.ultima.autor.nome %></a> · <%= h.formatarData(forum.ultima.criadoEm) %>
                 </div>
               <% } else { %>
                 <span>Nenhuma mensagem</span>
@@ -40,31 +56,54 @@
             </div>
           </div>
         <% }) %>
-      </div>
+      </section>
     <% }) %>
   </div>
 
   <aside class="side">
     <div class="block">
-      <div class="block-head">Membros online</div>
+      <div class="block-head">Quem está online <small><%= stats.online %></small></div>
       <div class="block-body online">
         <% if (online.length === 0) { %>
-          <span class="hint">Nenhum membro online agora.</span>
+          <span class="hint">Ninguém online agora. Que tal puxar assunto?</span>
         <% } else { %>
-          <% online.forEach(function (m, i) { %><span><%= m.nome %></span><%= i < online.length - 1 ? ', ' : '' %><% }) %>
-          <div class="hint"><%= online.length %> <%= online.length === 1 ? 'membro' : 'membros' %> nos últimos 5 minutos</div>
+          <ul class="lista-online">
+            <% online.forEach(function (m) { %>
+              <li><a href="/users/<%= encodeURIComponent(m.nome) %>"><%- h.avatar(m, 'av-sm') %> <%= m.nome %></a></li>
+            <% }) %>
+          </ul>
         <% } %>
+        <div class="hint">Ativos nos últimos 5 minutos · <a href="/users?online=1">ver todos</a></div>
       </div>
     </div>
+
+    <div class="block">
+      <div class="block-head">Chat da comunidade</div>
+      <div class="block-body">
+        <p class="hint">Converse em tempo real nas salas ou crie a sua.</p>
+        <a class="btn btn-primary btn-bloco" href="/chat">💬 Entrar no chat</a>
+      </div>
+    </div>
+
     <div class="block">
       <div class="block-head">Estatísticas</div>
       <div class="block-body">
-        <ul>
+        <ul class="stats">
           <li>Tópicos <b><%= h.numero(stats.topicos) %></b></li>
           <li>Mensagens <b><%= h.numero(stats.postagens) %></b></li>
           <li>Membros <b><%= h.numero(stats.usuarios) %></b></li>
-          <% if (stats.novoMembro) { %><li>Novo membro <a href="/users"><%= stats.novoMembro.nome %></a></li><% } %>
+          <% if (stats.novoMembro) { %><li>Novo membro <a href="/users/<%= encodeURIComponent(stats.novoMembro.nome) %>"><%= stats.novoMembro.nome %></a></li><% } %>
         </ul>
+      </div>
+    </div>
+
+    <div class="block contador-bloco">
+      <div class="block-head">Contador de visitas</div>
+      <div class="block-body">
+        <div class="contador" aria-label="<%= visitas %> visitas">
+          <% h.contadorRetro(visitas).split('').forEach(function (d) { %><span><%= d %></span><% }) %>
+        </div>
+        <div class="hint c">Você é o visitante nº <%= h.numero(visitas) %>!</div>
       </div>
     </div>
   </aside>

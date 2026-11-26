@@ -1,0 +1,63 @@
+<%- include('partials/topo') %>
+
+<div class="crumbs"><a href="/">Início</a> › <a href="/chat">Chat</a> › <%= sala.nome %></div>
+
+<div class="layout sala-layout">
+  <div class="block janela chat-janela"
+       data-chat
+       data-novas="/chat/<%= sala.salaId %>/novas"
+       data-enviar="/chat/<%= sala.salaId %>"
+       data-apagar="/chat/<%= sala.salaId %>/mensagem/"
+       data-ultimo="<%= ultimoId %>">
+    <div class="janela-titulo">
+      <span><%= sala.icone %> #<%= sala.nome %></span>
+      <span class="janela-botoes"><i>_</i><i>□</i><a href="/chat" title="Sair da sala">×</a></span>
+    </div>
+    <% if (sala.descricao) { %><div class="janela-recado">Tópico da sala: <%= sala.descricao %></div><% } %>
+
+    <div class="chat-mensagens" data-lista aria-live="polite">
+      <div class="msg msg-sistema">*** Você entrou em #<%= sala.nome %> (criada por <%= sala.criadorNome %>)</div>
+      <% mensagens.forEach(function (m) { %>
+        <div class="msg <%= m.minha ? 'msg-minha' : '' %>" data-id="<%= m.id %>">
+          <span class="msg-hora" title="<%= m.data %>">[<%= m.hora %>]</span>
+          <b class="msg-autor cargo-<%= m.autorCargo %>">&lt;<%= m.autorNome %>&gt;</b>
+          <span class="msg-texto"><%- m.html %></span>
+          <% if (m.podeApagar) { %><button type="button" class="msg-apagar" data-apagar-id="<%= m.id %>" title="Apagar">×</button><% } %>
+        </div>
+      <% }) %>
+      <div id="fim"></div>
+    </div>
+
+    <form class="chat-form" method="post" action="/chat/<%= sala.salaId %>" data-form>
+      <label class="sr" for="conteudo">Mensagem</label>
+      <textarea name="conteudo" id="conteudo" rows="2" maxlength="1000" required placeholder="Diga algo para a sala… (Enter envia)"></textarea>
+      <button class="btn btn-primary" type="submit">Enviar</button>
+    </form>
+    <div class="chat-rodape hint" data-erro></div>
+  </div>
+
+  <aside class="side">
+    <div class="block">
+      <div class="block-head">Na sala agora</div>
+      <div class="block-body">
+        <ul class="lista-online" data-presentes>
+          <% presentes.forEach(function (p) { %>
+            <li><%- h.avatar(p, 'av-sm', false) %> <%= p.nome %></li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+    <% if (podeApagarSala) { %>
+      <div class="block">
+        <div class="block-head">Administrar sala</div>
+        <div class="block-body">
+          <form method="post" action="/chat/<%= sala.salaId %>/apagar" data-confirmar="Apagar esta sala para todo mundo?">
+            <button class="btn btn-small btn-perigo" type="submit">🗑 Apagar sala</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+  </aside>
+</div>
+
+<%- include('partials/rodape') %>

@@ -1,23 +1,47 @@
 // Preenche o banco com dados de exemplo.
 // Uso: npm run db:seed
 import bcrypt from 'bcryptjs';
+import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db/index';
 import {
-  categoriasTable, forunsTable, postagensTable, topicosTable, usuariosTable,
+  categoriasTable, forunsTable, mensagensSalaTable, postagensTable, salasTable, topicosTable, usuariosTable,
 } from '@/db/schema';
+
+// Salas de chat padrão (criadas mesmo se o fórum já tiver dados)
+async function criarSalas() {
+  const jaTem = await db.select({ salaId: salasTable.salaId }).from(salasTable).limit(1);
+  if (jaTem.length > 0) return console.log('O banco já tem salas de chat.');
+
+  const [dono] = await db.select().from(usuariosTable)
+    .where(eq(usuariosTable.cargo, 'admin'))
+    .orderBy(asc(usuariosTable.usuarioId))
+    .limit(1);
+  if (!dono) return console.log('Nenhum admin encontrado para criar as salas de chat.');
+
+  const [taverna] = await db.insert(salasTable).values([
+    { criadorId: dono.usuarioId, nome: 'Taverna', descricao: 'Bate-papo geral da comunidade. Puxa uma cadeira!', icone: '☕' },
+    { criadorId: dono.usuarioId, nome: 'Sala de Jogos', descricao: 'Jogatinas, recomendações e nostalgia gamer.', icone: '🕹️' },
+    { criadorId: dono.usuarioId, nome: 'Ajuda Rápida', descricao: 'Dúvidas rápidas de programação.', icone: '💻' },
+  ]).returning();
+  await db.insert(mensagensSalaTable).values({
+    salaId: taverna.salaId, usuarioId: dono.usuarioId, conteudo: 'Bem-vindos à Taverna! Sejam educados e divirtam-se :D',
+  });
+  console.log('Salas de chat criadas!');
+}
 
 async function main() {
   const jaTem = await db.select().from(categoriasTable).limit(1);
   if (jaTem.length > 0) {
-    console.log('O banco já tem categorias. Nada foi alterado.');
+    console.log('O banco já tem categorias. O fórum não foi alterado.');
+    await criarSalas();
     return;
   }
 
   const senha = await bcrypt.hash('123456', 10);
   const [admin, ana, lucas] = await db.insert(usuariosTable).values([
-    { nome: 'admin', email: 'admin@acna.com', senha, cargo: 'admin' },
-    { nome: 'ana.c', email: 'ana@acna.com', senha },
-    { nome: 'lucas.m', email: 'lucas@acna.com', senha },
+    { nome: 'admin', email: 'admin@acna.com', senha, cargo: 'admin', emailVerificadoEm: new Date(), avatar: '👾', recado: 'Cuidando do fórum desde 2026', humor: '😎' },
+    { nome: 'ana.c', email: 'ana@acna.com', senha, emailVerificadoEm: new Date(), avatar: '🦊', recado: 'Estudando JavaScript 📚', humor: '🤓', assinatura: 'Ana — "Código limpo é código feliz"' },
+    { nome: 'lucas.m', email: 'lucas@acna.com', senha, emailVerificadoEm: new Date(), avatar: '🎮', recado: 'Jogando Mario 64 de novo', humor: '🎮' },
   ]).onConflictDoNothing().returning();
 
   if (!admin || !ana || !lucas) {
@@ -67,6 +91,7 @@ async function main() {
     [lucas.usuarioId, '[quote=ana.c]Quando devo usar let e quando devo usar const?[/quote]\nUse const quando a variável não vai receber outro valor, e let quando vai.'],
   ]);
 
+  await criarSalas();
   console.log('Dados de exemplo criados! Login: admin / senha: 123456');
 }
 

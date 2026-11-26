@@ -37,13 +37,14 @@
   <% topicos.forEach(function (t) { %>
     <div class="row">
       <div class="main">
-        <div class="ico <%= (Date.now() - new Date(t.atualizadoEm)) < 86400000 ? 'new' : '' %>"><%= t.fixo ? '📌' : (t.fechado ? '🔒' : '💬') %></div>
+        <div class="ico <%= h.ehNovo(t.atualizadoEm) ? 'new' : '' %>"><%= t.fixo ? '📌' : (t.fechado ? '🔒' : '💬') %></div>
         <div>
           <% if (t.fixo) { %><span class="tag">Fixo</span><% } %>
           <% if (t.fechado) { %><span class="tag lock">Fechado</span><% } %>
+          <% if (h.ehNovo(t.criadoEm)) { %><span class="pisca">NOVO!</span><% } %>
           <a class="title" href="/topico/<%= t.topicoId %>"><%= t.titulo %></a>
           <div class="desc">
-            por <%= t.autorNome %> · <%= h.formatarData(t.criadoEm) %>
+            por <a href="/users/<%= encodeURIComponent(t.autor.nome) %>"><%= t.autor.nome %></a> · <%= h.formatarData(t.criadoEm) %>
             <% if (mostrarForum) { %> · em <a href="/forum/<%= t.forumId %>"><%= t.forumNome %></a><% } %>
           </div>
         </div>
@@ -51,8 +52,9 @@
       <div class="num"><b><%= h.numero(t.respostas) %></b></div>
       <div class="num"><b><%= h.numero(t.visitas) %></b></div>
       <div class="last">
-        <div class="av" style="background:<%= h.corAvatar(t.ultimoAutorId) %>"><%= h.inicial(t.ultimoAutorNome) %></div>
-        <div><a class="t" href="/topico/<%= t.topicoId %>?pagina=9999"><%= t.ultimoAutorNome %></a><%= h.formatarData(t.atualizadoEm) %></div>
+        <% var ult = t.ultimoAutor || t.autor; %>
+        <%- h.avatar(ult) %>
+        <div><a class="t" href="/topico/<%= t.topicoId %>?pagina=9999"><%= ult.nome %></a><%= h.formatarData(t.atualizadoEm) %></div>
       </div>
     </div>
   <% }) %>

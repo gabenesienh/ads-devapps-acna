@@ -1,0 +1,26 @@
+<%- include('partials/topo') %>
+
+<div class="crumbs"><a href="/">Início</a> › <a href="/login">Entrar</a> › Esqueci minha senha</div>
+
+<div class="block form-block caixa-estreita">
+  <div class="block-head">Esqueci minha senha</div>
+  <div class="block-body">
+    <% if (erro) { %><div class="alerta"><%= erro %></div><% } %>
+    <% if (enviado) { %>
+      <p>📬 Se existir uma conta com o e-mail <b><%= email %></b>, enviamos um link para criar uma nova senha. Ele vale por 1 hora.</p>
+      <% if (locals.linkTeste) { %>
+        <div class="aviso aviso-info">[Modo de teste: e-mail não configurado] <a href="<%= linkTeste %>">Clique aqui para redefinir a senha</a></div>
+      <% } %>
+      <p><a href="/login">Voltar para o login</a></p>
+    <% } else { %>
+      <p class="hint">Digite o e-mail da sua conta e enviaremos um link para você criar uma senha nova.</p>
+      <form method="post" action="/esqueci-senha">
+        <label for="email">E-mail</label>
+        <input type="email" name="email" id="email" value="<%= email %>" required autocomplete="email">
+        <div class="form-foot"><a href="/login">Voltar</a><button class="btn btn-primary" type="submit">Enviar link</button></div>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/rodape') %>

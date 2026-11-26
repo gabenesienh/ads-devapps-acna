@@ -1,5 +1,6 @@
 <%- include('partials/topo') %>
 
+<div class="crumbs"><a href="/">Início</a> › Entrar</div>
 <div class="auth">
   <div class="block form-block">
     <div class="block-head">Entrar</div>
@@ -10,7 +11,7 @@
         <input name="login" id="login" value="<%= login %>" required autocomplete="username">
         <label for="senha">Senha</label>
         <input type="password" name="senha" id="senha" required autocomplete="current-password">
-        <div class="form-foot"><span></span><button class="btn btn-primary" type="submit">Entrar</button></div>
+        <div class="form-foot"><a href="/esqueci-senha">Esqueci minha senha</a><button class="btn btn-primary" type="submit">Entrar</button></div>
       </form>
     </div>
   </div>

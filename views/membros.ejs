@@ -1,21 +1,39 @@
 <%- include('partials/topo') %>
 
 <div class="crumbs"><a href="/">Início</a> › Membros</div>
-<div class="toolbar"><h1>Membros</h1><span class="hint"><%= h.numero(membros.length) %> cadastrados</span></div>
+<div class="toolbar">
+  <h1>Membros</h1>
+  <div class="abas">
+    <a href="/users" class="<%= soOnline ? '' : 'on' %>">Todos</a>
+    <a href="/users?online=1" class="<%= soOnline ? 'on' : '' %>">🟢 Online agora</a>
+  </div>
+</div>
 
 <div class="block">
-  <div class="block-sub membros"><span>Membro</span><span class="c">Mensagens</span><span>Cargo</span><span>Desde</span></div>
+  <div class="block-sub membros"><span>Membro</span><span class="c">Mensagens</span><span>Cargo</span><span>Status</span></div>
+  <% if (membros.length === 0) { %>
+    <div class="vazio"><%= soOnline ? 'Ninguém online agora.' : 'Nenhum membro ainda.' %></div>
+  <% } %>
   <% membros.forEach(function (m) { %>
+    <% var e = h.estado(m); %>
     <div class="row membros">
       <div class="main">
-        <div class="av" style="background:<%= h.corAvatar(m.usuarioId) %>"><%= h.inicial(m.nome) %></div>
-        <div class="title"><%= m.nome %><% if (m.status === 'banido') { %> <span class="tag lock">Banido</span><% } %></div>
+        <%- h.avatar(m) %>
+        <div>
+          <a class="title" href="/users/<%= encodeURIComponent(m.nome) %>"><%= m.nome %></a><% if (m.status === 'banido') { %> <span class="tag lock">Banido</span><% } %>
+          <% if (m.recado || m.humor) { %><div class="desc"><%= m.humor || '' %> <%= m.recado || '' %></div><% } %>
+        </div>
       </div>
       <div class="num"><b><%= h.numero(m.mensagens) %></b></div>
-      <div><%= h.nomeCargo(m.cargo) %></div>
-      <div class="hint"><%= h.formatarMesAno(m.criadoEm) %></div>
+      <div class="cargo-<%= m.cargo %>"><%= h.nomeCargo(m.cargo) %></div>
+      <div class="estado estado-<%= e %>"><%= h.nomeEstado(e) %><% if (e === 'offline' && m.presenca !== 'invisivel' && m.ultimoAcessoEm) { %><div class="hint"><%= h.tempoRelativo(m.ultimoAcessoEm) %></div><% } %></div>
     </div>
   <% }) %>
+</div>
+
+<div class="toolbar">
+  <span class="hint"><%= h.numero(pag.total) %> <%= soOnline ? 'online' : 'cadastrados' %></span>
+  <%- include('partials/paginacao') %>
 </div>
 
 <%- include('partials/rodape') %>

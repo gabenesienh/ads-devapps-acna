@@ -1,0 +1,51 @@
+<%- include('partials/topo') %>
+
+<div class="crumbs"><a href="/">Início</a> › Chat</div>
+<div class="toolbar"><h1>Chat da comunidade</h1></div>
+
+<div class="layout">
+  <div class="block janela">
+    <div class="janela-titulo"><span>💬 Salas abertas</span><span class="janela-botoes"><i>_</i><i>□</i><i>×</i></span></div>
+    <% if (salas.length === 0) { %>
+      <div class="vazio">Nenhuma sala ainda. Crie a primeira ao lado!</div>
+    <% } %>
+    <% salas.forEach(function (s) { %>
+      <a class="row sala-item" href="/chat/<%= s.salaId %>">
+        <div class="main">
+          <div class="ico <%= s.presentes ? 'new' : '' %>"><%= s.icone %></div>
+          <div>
+            <span class="title"><%= s.nome %></span>
+            <% if (s.presentes) { %><span class="tag tag-online"><%= s.presentes %> na sala</span><% } %>
+            <div class="desc"><%= s.descricao || '' %></div>
+            <div class="hint">criada por <%= s.criadorNome %> · <%= h.numero(s.totalMensagens) %> mensagens · ativa <%= h.tempoRelativo(s.ultimaAtividadeEm) %></div>
+          </div>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+
+  <aside class="side">
+    <div class="block form-block">
+      <div class="block-head">Criar uma sala</div>
+      <div class="block-body">
+        <form method="post" action="/chat">
+          <label for="nome-sala">Nome</label>
+          <input name="nome" id="nome-sala" required minlength="3" maxlength="60" placeholder="Ex.: Clube do Mangá">
+          <label for="descricao-sala">Descrição</label>
+          <input name="descricao" id="descricao-sala" maxlength="200" placeholder="Sobre o que é a sala?">
+          <fieldset>
+            <legend>Ícone</legend>
+            <div class="opcoes opcoes-pequenas">
+              <% ICONES_SALA.forEach(function (ic, i) { %>
+                <label class="opcao"><input type="radio" name="icone" value="<%= ic %>" <%= i === 0 ? 'checked' : '' %>><span class="opcao-face"><%= ic %></span></label>
+              <% }) %>
+            </div>
+          </fieldset>
+          <div class="form-foot"><span></span><button class="btn btn-accent" type="submit">Criar sala</button></div>
+        </form>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<%- include('partials/rodape') %>

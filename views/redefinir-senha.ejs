@@ -1,0 +1,25 @@
+<%- include('partials/topo') %>
+
+<div class="crumbs"><a href="/">Início</a> › Nova senha</div>
+
+<div class="block form-block caixa-estreita">
+  <div class="block-head">Criar nova senha</div>
+  <div class="block-body">
+    <% if (!valido) { %>
+      <p>⏰ Este link é inválido ou já venceu.</p>
+      <p><a href="/esqueci-senha">Pedir um novo link</a></p>
+    <% } else { %>
+      <% if (erro) { %><div class="alerta"><%= erro %></div><% } %>
+      <form method="post" action="/redefinir-senha">
+        <input type="hidden" name="token" value="<%= token %>">
+        <label for="senha">Nova senha</label>
+        <input type="password" name="senha" id="senha" required minlength="6" autocomplete="new-password">
+        <label for="confirmacao">Confirmar nova senha</label>
+        <input type="password" name="confirmacao" id="confirmacao" required minlength="6" autocomplete="new-password">
+        <div class="form-foot"><span></span><button class="btn btn-primary" type="submit">Salvar nova senha</button></div>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/rodape') %>

@@ -1,0 +1,33 @@
+<%- include('partials/topo') %>
+
+<div class="crumbs"><a href="/">Início</a> › Mensagens privadas</div>
+<div class="toolbar">
+  <h1>Mensagens privadas</h1>
+  <form class="nova-conversa" method="get" action="/mensagens/ir">
+    <label class="sr" for="para">Nome do membro</label>
+    <input name="nome" id="para" placeholder="Nome do membro…" required maxlength="80">
+    <button class="btn btn-primary" type="submit">Nova conversa</button>
+  </form>
+</div>
+
+<div class="block janela">
+  <div class="janela-titulo"><span>📨 Caixa de entrada</span><span class="janela-botoes"><i>_</i><i>□</i><i>×</i></span></div>
+  <% if (conversas.length === 0) { %>
+    <div class="vazio">Nenhuma conversa ainda. Abra o perfil de alguém e clique em "Enviar mensagem privada", ou digite o nome acima.</div>
+  <% } %>
+  <% conversas.forEach(function (c) { %>
+    <a class="row conversa-item <%= c.naoLidas ? 'nao-lida' : '' %>" href="/mensagens/<%= encodeURIComponent(c.outro.nome) %>">
+      <div class="main">
+        <%- h.avatar(c.outro) %>
+        <div>
+          <span class="title"><%= c.outro.nome %></span>
+          <% if (c.naoLidas) { %><span class="badge"><%= c.naoLidas %></span><% } %>
+          <div class="desc"><%= c.minha ? 'Você: ' : '' %><%= c.previa %></div>
+        </div>
+      </div>
+      <div class="hint conversa-data"><%= h.formatarData(c.criadoEm) %></div>
+    </a>
+  <% }) %>
+</div>
+
+<%- include('partials/rodape') %>

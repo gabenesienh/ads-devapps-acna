@@ -1,0 +1,154 @@
+/*
+  Temas do fórum (Clássico, Terminal e Vaporwave).
+  Este arquivo é CSS puro de propósito: a versão do LESS usada no projeto (2.7)
+  não entende variáveis CSS (--nome), então elas ficam aqui e o style.less só usa var().
+  O tema escolhido fica no atributo data-tema da tag <html>.
+*/
+
+:root,
+[data-tema="classico"] {
+  --bg: #e1e4e9;
+  --bg-img: repeating-linear-gradient(45deg, rgba(59, 89, 152, .035) 0 2px, transparent 2px 8px);
+  --card: #ffffff;
+  --line: #c5d5e4;
+  --text: #1a1a1a;
+  --muted: #5f6b7a;
+  --brand: #5c7099;
+  --brand-text: #ffffff;
+  --link: #3b5998;
+  --head-1: #3b5998;
+  --head-2: #5c7099;
+  --head-text: #ffffff;
+  --nav: #29447e;
+  --nav-text: #d6e4f7;
+  --accent: #f2a516;
+  --accent-text: #1b2a3a;
+  --row-hover: #f5f7fb;
+  --sub: #ebeff3;
+  --code-bg: #f4f6f9;
+  --janela-1: #0a246a;
+  --janela-2: #3a6ea5;
+  --ok: #1e7b34;
+  --ok-bg: #e7f6ea;
+  --erro: #a12d22;
+  --erro-bg: #fdecea;
+  --info: #1f4f8f;
+  --info-bg: #e8f0fb;
+  --alerta-bg: #fff6d6;
+  --alerta-borda: #e8c65a;
+  --fonte: Verdana, Geneva, Tahoma, sans-serif;
+  --fonte-tam: 13px;
+  --fonte-pixel: "Press Start 2P", "Courier New", monospace;
+  --fonte-chat: "VT323", "Courier New", monospace;
+  --raio: 4px;
+  --brilho: none;
+  --btn-texto: #ffffff;
+  --fundo-texto: #1a1a1a;
+  --fundo-muted: #5f6b7a;
+}
+
+[data-tema="terminal"] {
+  --bg: #030803;
+  --bg-img: radial-gradient(ellipse at center, rgba(40, 255, 100, .06), transparent 70%);
+  --card: #071207;
+  --line: #164d22;
+  --text: #39ff6a;
+  --muted: #22b04a;
+  --brand: #0d2a12;
+  --brand-text: #7dff9b;
+  --link: #9dffb4;
+  --head-1: #000000;
+  --head-2: #082a10;
+  --head-text: #39ff6a;
+  --nav: #041a08;
+  --nav-text: #39ff6a;
+  --accent: #ffb000;
+  --accent-text: #000000;
+  --row-hover: #0b1f0d;
+  --sub: #0a1a0b;
+  --code-bg: #000000;
+  --janela-1: #0d3a17;
+  --janela-2: #0a2010;
+  --ok: #7dff9b;
+  --ok-bg: #0b2a12;
+  --erro: #ff6b5a;
+  --erro-bg: #2a0b08;
+  --info: #9dffb4;
+  --info-bg: #0b2010;
+  --alerta-bg: #2a2000;
+  --alerta-borda: #ffb000;
+  --fonte: "VT323", "Courier New", monospace;
+  --fonte-tam: 19px;
+  --fonte-pixel: "VT323", "Courier New", monospace;
+  --fonte-chat: "VT323", "Courier New", monospace;
+  --raio: 0;
+  --brilho: 0 0 4px rgba(57, 255, 106, .55);
+  --btn-texto: #000000;
+  --fundo-texto: #39ff6a;
+  --fundo-muted: #22b04a;
+}
+
+[data-tema="vaporwave"] {
+  --bg: #2a0e4f;
+  --bg-img: linear-gradient(180deg, rgba(255, 113, 206, .25), transparent 40%), linear-gradient(90deg, rgba(1, 205, 254, .12) 1px, transparent 1px), linear-gradient(0deg, rgba(1, 205, 254, .12) 1px, transparent 1px);
+  --card: #fff4fd;
+  --line: #e7b7f0;
+  --text: #2a0e4f;
+  --muted: #7a4d93;
+  --brand: #8c1eff;
+  --brand-text: #ffffff;
+  --link: #d4148f;
+  --head-1: #ff71ce;
+  --head-2: #01cdfe;
+  --head-text: #ffffff;
+  --nav: #3b0f6e;
+  --nav-text: #fbe0ff;
+  --accent: #05ffa1;
+  --accent-text: #2a0e4f;
+  --row-hover: #fde7fb;
+  --sub: #f6e3fb;
+  --code-bg: #f3e6ff;
+  --janela-1: #b967ff;
+  --janela-2: #ff71ce;
+  --ok: #0a7a52;
+  --ok-bg: #defff1;
+  --erro: #b3124f;
+  --erro-bg: #ffe3ee;
+  --info: #5b1aa8;
+  --info-bg: #efe3ff;
+  --alerta-bg: #fffbd6;
+  --alerta-borda: #fffb96;
+  --fonte: Verdana, Geneva, Tahoma, sans-serif;
+  --fonte-tam: 13px;
+  --fonte-pixel: "Press Start 2P", "Courier New", monospace;
+  --fonte-chat: "VT323", "Courier New", monospace;
+  --raio: 6px;
+  --brilho: 0 0 6px rgba(255, 113, 206, .6);
+  --btn-texto: #ffffff;
+  --fundo-texto: #fff4fd;
+  --fundo-muted: #e7b7f0;
+}
+
+/* O fundo quadriculado do vaporwave precisa de tamanho de grade */
+[data-tema="vaporwave"] body { background-size: 100% 100%, 40px 40px, 40px 40px; }
+
+/* Efeito de monitor CRT (linhas de varredura) no tema terminal */
+[data-tema="terminal"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 3px);
+  z-index: 9999;
+}
+[data-tema="terminal"] body { text-shadow: var(--brilho); }
+[data-tema="terminal"] .av,
+[data-tema="terminal"] .ico,
+[data-tema="terminal"] .btn,
+[data-tema="terminal"] .contador span { text-shadow: none; }
+[data-tema="terminal"] .btn-light { border: 1px solid var(--line); }
+[data-tema="terminal"] input,
+[data-tema="terminal"] textarea,
+[data-tema="terminal"] select { background: #000; color: var(--text); }
+[data-tema="vaporwave"] .logo-nome { text-shadow: 3px 3px 0 #8c1eff, -1px -1px 0 #01cdfe; }
+[data-tema="vaporwave"] .block-head { background: linear-gradient(90deg, #8c1eff, #ff71ce); }

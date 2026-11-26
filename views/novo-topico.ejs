@@ -18,6 +18,7 @@
       <input name="titulo" id="titulo" value="<%= valores.titulo %>" required minlength="3" maxlength="150" placeholder="Resuma sua dúvida em uma frase">
 
       <label for="conteudo">Mensagem</label>
+      <%- include('partials/editor', { alvo: 'conteudo' }) %>
       <textarea name="conteudo" id="conteudo" required minlength="2" maxlength="20000" placeholder="Descreva com detalhes…"><%= valores.conteudo %></textarea>
 
       <div class="form-foot">

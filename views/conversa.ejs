@@ -1,0 +1,41 @@
+<%- include('partials/topo') %>
+
+<% var e = h.estado(outro); %>
+<div class="crumbs"><a href="/">Início</a> › <a href="/mensagens">Mensagens</a> › <%= outro.nome %></div>
+
+<div class="block janela chat-janela"
+     data-chat
+     data-novas="/mensagens/<%= encodeURIComponent(outro.nome) %>/novas"
+     data-enviar="/mensagens/<%= encodeURIComponent(outro.nome) %>"
+     data-ultimo="<%= ultimoId %>">
+  <div class="janela-titulo">
+    <span><%- h.avatar(outro, 'av-sm') %> Conversa com <a href="/users/<%= encodeURIComponent(outro.nome) %>"><%= outro.nome %></a>
+      — <span class="estado estado-<%= e %>" data-status-outro><%= h.nomeEstado(e) %></span></span>
+    <span class="janela-botoes"><i>_</i><i>□</i><a href="/mensagens" title="Fechar">×</a></span>
+  </div>
+  <% if (outro.recado || outro.humor) { %><div class="janela-recado"><%= outro.humor || '' %> <%= outro.recado || '' %></div><% } %>
+
+  <div class="chat-mensagens" data-lista aria-live="polite">
+    <% if (mensagens.length === 0) { %>
+      <div class="vazio" data-vazio>Nenhuma mensagem ainda. Diga oi! 👋</div>
+    <% } %>
+    <% mensagens.forEach(function (m) { %>
+      <% var minha = m.remetenteId === usuario.usuarioId; %>
+      <div class="msg <%= minha ? 'msg-minha' : '' %>" data-id="<%= m.mensagemId %>">
+        <span class="msg-hora" title="<%= h.formatarData(m.criadoEm) %>">[<%= h.formatarHora(m.criadoEm) %>]</span>
+        <b class="msg-autor">&lt;<%= minha ? usuario.nome : outro.nome %>&gt;</b>
+        <span class="msg-texto"><%- h.renderizarConteudo(m.conteudo) %></span>
+      </div>
+    <% }) %>
+    <div id="fim"></div>
+  </div>
+
+  <form class="chat-form" method="post" action="/mensagens/<%= encodeURIComponent(outro.nome) %>" data-form>
+    <label class="sr" for="conteudo">Mensagem</label>
+    <textarea name="conteudo" id="conteudo" rows="2" maxlength="2000" required placeholder="Escreva sua mensagem… (Enter envia, Shift+Enter quebra linha)"></textarea>
+    <button class="btn btn-primary" type="submit">Enviar</button>
+  </form>
+  <div class="chat-rodape hint" data-erro></div>
+</div>
+
+<%- include('partials/rodape') %>
